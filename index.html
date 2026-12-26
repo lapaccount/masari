@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مساري | MASARI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-main: #0f0d1a;
+      --bg-card: #19162b;
+      --bg-card-2: #201c36;
+      --bg-hover: #272242;
+      --border: #2f294d;
+      --text: #f3f1ff;
+      --muted: #a69ec7;
+      --purple: #7c4dff;
+      --purple-2: #9b6bff;
+      --cyan: #22d3ee;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Cairo", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 80% 0%, rgba(124, 77, 255, 0.14), transparent 45%), var(--bg-main);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* Auth Screen */
+    .auth-wrap {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .auth-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-card-2);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .auth-tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: var(--purple);
+      color: #fff;
+    }
+
+    .auth-msg {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #fca5a5;
+      min-height: 18px;
+    }
+    .auth-msg.ok { color: #86efac; }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 24px;
+      background: rgba(15, 13, 26, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-nav { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; cursor: pointer; }
+    .brand-badge {
+      width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--purple), var(--cyan)); color: #fff; font-size: 15px;
+    }
+
+    .nav-links { display: flex; align-items: center; gap: 8px; }
+    .nav-btn {
+      background: transparent; border: 0; color: var(--muted); font-family: inherit;
+      font-size: 14px; padding: 6px 12px; border-radius: 8px; cursor: pointer;
+    }
+    .nav-btn.active, .nav-btn:hover { color: var(--text); background: var(--bg-card-2); }
+
+    .user-box { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      padding: 4px 10px 4px 6px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    .avatar {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: linear-gradient(135deg, #ec4899, #7c4dff);
+      display: grid; place-items: center; font-weight: 800; font-size: 13px;
+    }
+
+    .sync-tag {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .btn {
+      border: 1px solid var(--border); background: var(--bg-card-2); color: var(--text);
+      font-family: inherit; font-size: 13px; font-weight: 700; padding: 8px 14px;
+      border-radius: 10px; cursor: pointer; transition: 0.15s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:hover { background: var(--bg-hover); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, var(--purple), #5b32e6); border-color: transparent; }
+    .btn-danger { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    .btn-sm { padding: 4px 10px; font-size: 11px; border-radius: 8px; }
+    .btn-full { width: 100%; padding: 10px 14px; }
+
+    .container { max-width: 1360px; margin: 0 auto; padding: 22px 24px 48px; }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+
+    .home-grid { display: grid; grid-template-columns: 360px 1fr; gap: 20px; align-items: start; }
+    .sidebar-stack { display: flex; flex-direction: column; gap: 16px; }
+
+    .ring-wrap { display: flex; align-items: center; gap: 14px; margin: 12px 0; }
+    .ring {
+      --p: 0; width: 74px; height: 74px; border-radius: 50%;
+      background: conic-gradient(var(--purple-2) calc(var(--p) * 1%), #2c2647 0);
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .ring-inner {
+      width: 56px; height: 56px; border-radius: 50%; background: var(--bg-card);
+      display: grid; place-items: center; font-size: 13px; font-weight: 800;
+    }
+
+    .hero-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .big-pct { font-size: 28px; font-weight: 800; line-height: 1.1; }
+    .tf-group { display: flex; gap: 4px; background: var(--bg-card-2); padding: 4px; border-radius: 10px; border: 1px solid var(--border); }
+    .tf-btn {
+      background: transparent; border: 0; color: var(--muted); font-family: inherit;
+      font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 7px; cursor: pointer;
+    }
+    .tf-btn.active { background: var(--purple); color: #fff; }
+
+    .chart-box {
+      width: 100%; height: 180px; background: rgba(15, 13, 26, 0.55);
+      border: 1px solid var(--border); border-radius: 12px; padding: 8px;
+    }
+
+    .subjects-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+    .sub-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .sub-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .pct-pill { font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(124, 77, 255, 0.2); color: #cbb8ff; }
+    .progress-bar { width: 100%; height: 8px; border-radius: 999px; background: #2b2546; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--cyan), var(--purple-2)); transition: width 0.25s ease; }
+
+    .empty-box {
+      margin-top: 14px; border: 1px dashed var(--border); border-radius: 16px;
+      padding: 36px 20px; text-align: center; background: rgba(25, 22, 43, 0.55);
+    }
+    .empty-box p { color: var(--muted); font-size: 14px; margin: 8px 0 16px; }
+
+    .subject-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; }
+    .subject-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .subject-grid { display: grid; grid-template-columns: 320px 1fr; gap: 20px; align-items: start; }
+
+    .source-item { background: var(--bg-card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .source-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+
+    .exam-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: var(--bg-card-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 11px; margin-top: 8px; font-size: 12px;
+    }
+
+    .unit-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 14px; overflow: hidden; }
+    .unit-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: var(--bg-card-2); cursor: pointer; gap: 10px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 11px 12px; border-top: 1px solid var(--border); text-align: right; white-space: nowrap; }
+    th { color: var(--muted); font-size: 12px; background: rgba(15, 13, 26, 0.35); }
+    input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--purple); cursor: pointer; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(8, 6, 15, 0.72); display: none; place-items: center; z-index: 50; padding: 16px; }
+    .modal-backdrop.open { display: grid; }
+    .modal { width: 100%; max-width: 440px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    .field input, .field select {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg-card-2); color: var(--text); font-family: inherit;
+    }
+    .two-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .preview-pct {
+      background: var(--bg-card-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-size: 13px; color: #cbb8ff; font-weight: 700;
+    }
+
+    .hidden { display: none; }
+
+    @media (max-width: 980px) {
+      .home-grid, .subject-grid, .subjects-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== صفحة تسجيل الدخول / إنشاء حساب ==================== -->
+  <section id="authView" class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-badge">م</div>
+        <div>
+          <div style="font-weight:800;font-size:18px;">مساري | MASARI</div>
+          <div style="font-size:12px;color:var(--muted);">مساحتك الدراسية الشخصية (Supabase)</div>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">تسجيل الدخول</button>
+        <button class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">إنشاء حساب</button>
+      </div>
+
+      <form id="authForm" onsubmit="handleAuthSubmit(event)">
+        <div class="field" id="nameField">
+          <label>الاسم</label>
+          <input id="authName" type="text" placeholder="اكتب اسمك" />
+        </div>
+
+        <div class="field">
+          <label>البريد الإلكتروني</label>
+          <input id="authEmail" type="email" required placeholder="name@example.com" />
+        </div>
+
+        <div class="field">
+          <label>كلمة المرور</label>
+          <input id="authPassword" type="password" required minlength="6" placeholder="••••••••" />
+        </div>
+
+        <button class="btn btn-primary btn-full" type="submit" id="authSubmitBtn">دخول</button>
+        <div class="auth-msg" id="authMsg"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== التطبيق بعد تسجيل الدخول ==================== -->
+  <div id="appShell" class="hidden">
+    <header class="topbar">
+      <div class="brand-nav">
+        <div class="brand" onclick="showHome()">
+          <div class="brand-badge">م</div>
+          <span>مساري | MASARI</span>
+        </div>
+        <nav class="nav-links">
+          <button class="nav-btn active" id="navHome" onclick="showHome()">الرئيسية</button>
+          <button class="nav-btn hidden" id="navSubjectCurrent" onclick="openCurrentSubject()">المادة الحالية</button>
+        </nav>
+      </div>
+
+      <div class="user-box">
+        <span class="sync-tag" id="syncStatus">جاهز</span>
+        <button class="btn btn-primary" onclick="openModal('addSubject')">+ إضافة مادة</button>
+        <button class="btn btn-danger" onclick="resetAllData()">تفريغ الكل</button>
+        <div class="user-chip">
+          <div class="avatar" id="avatarLetter">ط</div>
+          <span id="currentUserLabel">مستخدم</span>
+        </div>
+        <button class="btn" onclick="logout()">خروج</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- الصفحة الرئيسية -->
+      <section id="homeView">
+        <div class="home-grid">
+          <aside class="sidebar-stack">
+            <div class="card">
+              <h3 style="font-size:15px;">نظرة عامة على الإنجاز</h3>
+              <div class="ring-wrap">
+                <div class="ring" id="overallRing">
+                  <div class="ring-inner" id="overallExamAvg">0%</div>
+                </div>
+                <div>
+                  <div style="font-size:12px;color:var(--muted);">متوسط اختباراتي</div>
+                  <div style="font-size:13px;margin-top:4px;" id="totalLessonsSummary">0 من 0 درس منجز</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="hero-head">
+                <div>
+                  <div style="font-size:13px;color:var(--muted);">مؤشر الإنجاز العام</div>
+                  <div class="big-pct" id="heroPct">0%</div>
+                </div>
+                <div class="tf-group">
+                  <button class="tf-btn" onclick="setTimeframe('daily', this)">يومي</button>
+                  <button class="tf-btn active" onclick="setTimeframe('weekly', this)">أسبوعي</button>
+                  <button class="tf-btn" onclick="setTimeframe('monthly', this)">شهري</button>
+                  <button class="tf-btn" onclick="setTimeframe('all', this)">الكل</button>
+                </div>
+              </div>
+              <div class="chart-box">
+                <svg id="pctChart" viewBox="0 0 800 200" width="100%" height="100%" preserveAspectRatio="none"></svg>
+              </div>
+            </div>
+          </aside>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <h2 style="font-size:19px;">المواد الدراسية</h2>
+              <span style="font-size:13px;color:var(--muted);" id="subjectsCountLabel">0 مواد</span>
+            </div>
+
+            <div id="emptySubjectsBox" class="empty-box">
+              <h3 style="font-size:17px;">لا توجد مواد مضافة بعد</h3>
+              <p>ابدأ بإضافة أول مادة لك، ثم أضف وحداتها ودروسها ومصادرها ودرجات اختباراتك.</p>
+              <button class="btn btn-primary" onclick="openModal('addSubject')">+ إضافة مادة جديدة</button>
+            </div>
+
+            <div class="subjects-grid" id="subjectsGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- صفحة المادة -->
+      <section id="subjectView" class="hidden">
+        <div class="subject-header">
+          <div>
+            <button class="btn" style="margin-bottom:8px;" onclick="showHome()">← العودة للرئيسية</button>
+            <h1 style="font-size:24px;" id="subjectTitle">اسم المادة</h1>
+            <p style="font-size:13px;color:var(--muted);" id="subjectSubtitle">نسبة الإنجاز: 0%</p>
+          </div>
+          <div class="subject-actions">
+            <button class="btn" onclick="openModal('addUnit')">+ إضافة وحدة</button>
+            <button class="btn" onclick="openModal('addLesson')">+ إضافة درس</button>
+            <button class="btn" onclick="openModal('addExam')">+ إضافة درجة اختبار</button>
+            <button class="btn btn-primary" onclick="openModal('addSource')">+ إضافة مصدر / كتاب</button>
+          </div>
+        </div>
+
+        <div class="subject-grid">
+          <aside class="sidebar-stack">
+            <div class="card">
+              <h3 style="font-size:15px;margin-bottom:10px;">المصادر والكتب المضافة</h3>
+              <div id="sourcesList"></div>
+            </div>
+
+            <div class="card">
+              <div style="font-size:13px;color:var(--muted);">متوسط اختباراتي في المادة</div>
+              <div style="font-size:26px;font-weight:800;margin-top:4px;" id="subjectExamAvg">0%</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:6px;" id="subjectExamsCount">0 اختبارات مسجلة</div>
+              <div id="examsList"></div>
+            </div>
+          </aside>
+
+          <div>
+            <div id="unitsContainer"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <h3 id="modalTitle" style="margin-bottom:14px;">إضافة</h3>
+      <div id="modalBody"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
+        <button class="btn" onclick="closeModal()">إلغاء</button>
+        <button class="btn btn-primary" id="modalSaveBtn">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://xjoadksomgkmiqroopsj.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_lmgERjwWe2sHQklVDCz6aA_s1-9Z8np";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const emptyState = {
+      timeframe: "weekly",
+      currentSubjectId: null,
+      history: { daily: [], weekly: [], monthly: [], all: [] },
+      subjects: []
+    };
+
+    let authMode = "login";
+    let currentUser = null;
+    let state = structuredClone(emptyState);
+    let saveTimer = null;
+
+    function setSyncStatus(text) {
+      const el = document.getElementById("syncStatus");
+      if (el) el.textContent = text;
+    }
+
+    function switchAuthTab(mode) {
+      authMode = mode;
+      document.getElementById("tabLogin").classList.toggle("active", mode === "login");
+      document.getElementById("tabRegister").classList.toggle("active", mode === "register");
+      document.getElementById("nameField").classList.toggle("hidden", mode === "login");
+      document.getElementById("authSubmitBtn").textContent = mode === "login" ? "دخول" : "إنشاء حساب";
+      const msg = document.getElementById("authMsg");
+      msg.textContent = "";
+      msg.classList.remove("ok");
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById("authName").value.trim();
+      const email = document.getElementById("authEmail").value.trim().toLowerCase();
+      const password = document.getElementById("authPassword").value;
+      const msg = document.getElementById("authMsg");
+      const btn = document.getElementById("authSubmitBtn");
+
+      msg.textContent = "";
+      msg.classList.remove("ok");
+      btn.disabled = true;
+
+      try {
+        if (authMode === "register") {
+          if (!name) {
+            msg.textContent = "من فضلك اكتب الاسم.";
+            return;
+          }
+          const { data, error } = await sb.auth.signUp({
+            email,
+            password,
+            options: { data: { full_name: name } }
+          });
+          if (error) {
+            msg.textContent = error.message;
+            return;
+          }
+          if (!data.session) {
+            msg.textContent = "تم إنشاء الحساب! راجع بريدك لتأكيد الحساب ثم سجل الدخول.";
+            msg.classList.add("ok");
+            return;
+          }
+          await enterApp(data.user);
+        } else {
+          const { data, error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) {
+            msg.textContent = "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+            return;
+          }
+          await enterApp(data.user);
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function logout() {
+      await sb.auth.signOut();
+      currentUser = null;
+      state = structuredClone(emptyState);
+      document.getElementById("appShell").classList.add("hidden");
+      document.getElementById("authView").classList.remove("hidden");
+      document.getElementById("authPassword").value = "";
+    }
+
+    async function enterApp(user) {
+      currentUser = user;
+      const displayName = user.user_metadata?.full_name || user.email || "مستخدم";
+      document.getElementById("authView").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
+      document.getElementById("currentUserLabel").textContent = displayName;
+      document.getElementById("avatarLetter").textContent = displayName.trim().charAt(0).toUpperCase() || "ط";
+
+      setSyncStatus("جاري التحميل...");
+      const { data, error } = await sb
+        .from("user_planner_data")
+        .select("payload")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (error) {
+        setSyncStatus("خطأ في التحميل");
+        console.error(error);
+        state = structuredClone(emptyState);
+      } else if (data?.payload) {
+        state = { ...structuredClone(emptyState), ...data.payload };
+        setSyncStatus("متزامن ✓");
+      } else {
+        state = structuredClone(emptyState);
+        await persistToSupabase();
+      }
+      showHome();
+    }
+
+    async function persistToSupabase() {
+      if (!currentUser) return;
+      setSyncStatus("جاري الحفظ...");
+      const { error } = await sb
+        .from("user_planner_data")
+        .upsert({
+          user_id: currentUser.id,
+          payload: state,
+          updated_at: new Date().toISOString()
+        });
+      setSyncStatus(error ? "خطأ في الحفظ" : "متزامن ✓");
+    }
+
+    function saveState() {
+      if (!currentUser) return;
+      setSyncStatus("حفظ...");
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        persistToSupabase();
+      }, 350);
+    }
+
+    async function resetAllData() {
+      if (!confirm("هل تريد مسح كل المواد والوحدات والدروس الخاصة بحسابك؟")) return;
+      state = structuredClone(emptyState);
+      await persistToSupabase();
+      showHome();
+    }
+
+    function normalizeExam(exam, idx) {
+      if (typeof exam === "number") {
+        const safe = Math.min(100, Math.max(0, exam));
+        return { id: `ex_${idx}`, score: safe, total: 100, pct: safe };
+      }
+      const score = Math.max(0, Number(exam.score) || 0);
+      const total = Math.max(0.0001, Number(exam.total) || 100);
+      const pct = Number(((score / total) * 100).toFixed(1));
+      return { id: exam.id || `ex_${idx}`, score, total: Number(exam.total) || 100, pct };
+    }
+
+    function examsAverage(exams) {
+      if (!Array.isArray(exams) || !exams.length) return null;
+      const normalized = exams.map(normalizeExam);
+      const sumScore = normalized.reduce((acc, e) => acc + e.score, 0);
+      const sumTotal = normalized.reduce((acc, e) => acc + e.total, 0);
+      if (sumTotal <= 0) return null;
+      return Number(((sumScore / sumTotal) * 100).toFixed(1));
+    }
+
+    function normalizeSubject(sub) {
+      if (!Array.isArray(sub.sources)) sub.sources = [];
+      if (!Array.isArray(sub.exams)) sub.exams = [];
+      sub.sources = sub.sources.map((src, i) => ({
+        id: src.id || `src_${i}_${Date.now()}`,
+        name: src.name || `كتاب ${i + 1}`
+      }));
+      sub.units.forEach(u => {
+        u.lessons.forEach(l => {
+          if (!l.bookChecks || typeof l.bookChecks !== "object") {
+            l.bookChecks = {};
+          }
+        });
+      });
+      return sub;
+    }
+
+    function sourceProgress(sub, sourceId) {
+      const lessons = sub.units.flatMap(u => u.lessons);
+      if (!lessons.length) return 0;
+      const checkedCount = lessons.filter(l => Boolean(l.bookChecks && l.bookChecks[sourceId])).length;
+      return Math.round((checkedCount / lessons.length) * 100);
+    }
+
+    function lessonPct(sub, l) {
+      const sourceIds = sub.sources.map(s => s.id);
+      const totalItems = 1 + sourceIds.length;
+      const studiedScore = l.studied ? 1 : 0;
+      const booksScore = sourceIds.filter(id => Boolean(l.bookChecks && l.bookChecks[id])).length;
+      return Math.round(((studiedScore + booksScore) / totalItems) * 100);
+    }
+
+    function subjectStats(sub) {
+      normalizeSubject(sub);
+      const lessons = sub.units.flatMap(u => u.lessons);
+      const total = lessons.length;
+      const pct = total ? Math.round(lessons.reduce((acc, l) => acc + lessonPct(sub, l), 0) / total) : 0;
+      const completed = lessons.filter(l => lessonPct(sub, l) === 100).length;
+      const avg = examsAverage(sub.exams);
+      const examAvg = avg === null ? "0.0" : avg.toFixed(1);
+      return { pct, completed, total, examAvg, hasExams: avg !== null };
+    }
+
+    function recordHistory(overallPct) {
+      const tf = state.timeframe;
+      const arr = state.history[tf] || [];
+      if (arr[arr.length - 1] !== overallPct) {
+        arr.push(overallPct);
+        if (arr.length > 7) arr.shift();
+        state.history[tf] = arr;
+        saveState();
+      }
+    }
+
+    function renderHome() {
+      const allLessons = state.subjects.flatMap(s => {
+        normalizeSubject(s);
+        return s.units.flatMap(u => u.lessons.map(l => ({ sub: s, l })));
+      });
+      const allExams = state.subjects.flatMap(s => s.exams || []);
+      const overallPct = allLessons.length
+        ? Math.round(allLessons.reduce((acc, x) => acc + lessonPct(x.sub, x.l), 0) / allLessons.length)
+        : 0;
+      const overallExamAvg = examsAverage(allExams);
+      const overallExam = overallExamAvg === null ? "0.0" : overallExamAvg.toFixed(1);
+      const doneCount = allLessons.filter(x => lessonPct(x.sub, x.l) === 100).length;
+
+      recordHistory(overallPct);
+
+      document.getElementById("heroPct").textContent = `${overallPct}%`;
+      document.getElementById("overallExamAvg").textContent = `${overallExam}%`;
+      document.getElementById("overallRing").style.setProperty("--p", overallExamAvg || 0);
+      document.getElementById("totalLessonsSummary").textContent = `${doneCount} من ${allLessons.length} درس منجز`;
+      document.getElementById("subjectsCountLabel").textContent = `${state.subjects.length} مواد`;
+
+      drawChart();
+
+      const emptyBox = document.getElementById("emptySubjectsBox");
+      const grid = document.getElementById("subjectsGrid");
+
+      if (!state.subjects.length) {
+        emptyBox.classList.remove("hidden");
+        grid.innerHTML = "";
+        return;
+      }
+
+      emptyBox.classList.add("hidden");
+      grid.innerHTML = state.subjects.map(sub => {
+        const st = subjectStats(sub);
+        return `
+          <div class="sub-card">
+            <div class="sub-top">
+              <div>
+                <div style="font-weight:800;font-size:16px;">${escapeHtml(sub.name)}</div>
+                <div style="font-size:12px;color:var(--muted);">${st.completed} من ${st.total} درس • متوسط الاختبار ${st.examAvg}%</div>
+              </div>
+              <span class="pct-pill">${st.pct}%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${st.pct}%"></div></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <button class="btn btn-danger" onclick="deleteSubject('${sub.id}')">حذف</button>
+              <button class="btn" onclick="openSubject('${sub.id}')">دخول المادة</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function deleteSubject(id) {
+      state.subjects = state.subjects.filter(s => s.id !== id);
+      if (state.currentSubjectId === id) state.currentSubjectId = null;
+      saveState();
+      renderHome();
+    }
+
+    function drawChart() {
+      const svg = document.getElementById("pctChart");
+      const vals = (state.history[state.timeframe] || []).length ? state.history[state.timeframe] : [0];
+      const list = vals.length === 1 ? [0, vals[0]] : vals;
+
+      const w = 800, h = 180, padX = 40, padY = 22;
+      const pts = list.map((v, i) => {
+        const x = padX + (i * (w - padX * 2)) / (list.length - 1);
+        const y = h - padY - (Math.min(100, Math.max(0, v)) / 100) * (h - padY * 2);
+        return [x, y, v];
+      });
+
+      const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p[0]} ${p[1]}`).join(" ");
+      const areaPath = `${linePath} L ${pts.at(-1)[0]} ${h - padY} L ${pts[0][0]} ${h - padY} Z`;
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#9b6bff" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#9b6bff" stop-opacity="0.0"/>
+          </linearGradient>
+        </defs>
+        <path d="${areaPath}" fill="url(#areaGrad)"/>
+        <path d="${linePath}" fill="none" stroke="#22d3ee" stroke-width="3.5" stroke-linecap="round"/>
+        ${pts.map((p, i) => `
+          <circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#9b6bff" stroke="#fff" stroke-width="1.5"/>
+          <text x="${p[0]}" y="${h + 14}" fill="#a69ec7" font-size="11" text-anchor="middle">#${i + 1}</text>
+          <text x="${p[0]}" y="${p[1] - 9}" fill="#f3f1ff" font-size="11" text-anchor="middle">${p[2]}%</text>
+        `).join("")}
+      `;
+    }
+
+    function setTimeframe(tf, btn) {
+      state.timeframe = tf;
+      document.querySelectorAll(".tf-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      saveState();
+      renderHome();
+    }
+
+    function openSubject(id) {
+      state.currentSubjectId = id;
+      saveState();
+      document.getElementById("homeView").classList.add("hidden");
+      document.getElementById("subjectView").classList.remove("hidden");
+      document.getElementById("navHome").classList.remove("active");
+      document.getElementById("navSubjectCurrent").classList.remove("hidden");
+      document.getElementById("navSubjectCurrent").classList.add("active");
+      renderSubject();
+    }
+
+    function openCurrentSubject() {
+      if (state.currentSubjectId) openSubject(state.currentSubjectId);
+    }
+
+    function showHome() {
+      document.getElementById("subjectView").classList.add("hidden");
+      document.getElementById("homeView").classList.remove("hidden");
+      document.getElementById("navSubjectCurrent").classList.remove("active");
+      document.getElementById("navHome").classList.add("active");
+      renderHome();
+    }
+
+    function deleteSource(sourceId) {
+      const sub = state.subjects.find(s => s.id === state.currentSubjectId);
+      if (!sub) return;
+      if (!confirm("هل تريد حذف هذا الكتاب / المصدر؟")) return;
+      sub.sources = sub.sources.filter(src => src.id !== sourceId);
+      sub.units.forEach(u => {
+        u.lessons.forEach(l => {
+          if (l.bookChecks && Object.prototype.hasOwnProperty.call(l.bookChecks, sourceId)) {
+            delete l.bookChecks[sourceId];
+          }
+        });
+      });
+      saveState();
+      renderSubject();
+    }
+
+    function deleteExam(examIdx) {
+      const sub = state.subjects.find(s => s.id === state.currentSubjectId);
+      if (!sub) return;
+      sub.exams.splice(examIdx, 1);
+      saveState();
+      renderSubject();
+    }
+
+    function renderSubject() {
+      const sub = state.subjects.find(s => s.id === state.currentSubjectId);
+      if (!sub) return showHome();
+      normalizeSubject(sub);
+      const st = subjectStats(sub);
+      const totalLessons = sub.units.reduce((acc, u) => acc + u.lessons.length, 0);
+
+      document.getElementById("subjectTitle").textContent = sub.name;
+      document.getElementById("subjectSubtitle").textContent = `نسبة الإنجاز: ${st.pct}% • ${st.completed} من ${st.total} درس`;
+      document.getElementById("subjectExamAvg").textContent = `${st.examAvg}%`;
+      document.getElementById("subjectExamsCount").textContent = `${sub.exams.length} اختبارات مسجلة`;
+
+      document.getElementById("examsList").innerHTML = sub.exams.map((ex, i) => {
+        const n = normalizeExam(ex, i);
+        return `
+          <div class="exam-item">
+            <span>اختبار ${i + 1}: <strong>${n.score} / ${n.total}</strong> (${n.pct}%)</span>
+            <button class="btn btn-danger btn-sm" onclick="deleteExam(${i})">حذف</button>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("sourcesList").innerHTML = sub.sources.length
+        ? sub.sources.map(src => {
+            const pct = sourceProgress(sub, src.id);
+            const checkedCount = sub.units.reduce(
+              (acc, u) => acc + u.lessons.filter(l => Boolean(l.bookChecks && l.bookChecks[src.id])).length,
+              0
+            );
+            return `
+              <div class="source-item">
+                <div class="source-head">
+                  <span>${escapeHtml(src.name)}</span>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span>${pct}% (${checkedCount}/${totalLessons})</span>
+                    <button class="btn btn-danger btn-sm" onclick="deleteSource('${src.id}')">حذف</button>
+                  </div>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+              </div>
+            `;
+          }).join("")
+        : `<p style="font-size:13px;color:var(--muted);">لم تضف مصادر بعد.</p>`;
+
+      const bookHeaders = sub.sources.map(src => `<th>${escapeHtml(src.name)}</th>`).join("");
+
+      document.getElementById("unitsContainer").innerHTML = sub.units.length
+        ? sub.units.map(u => `
+            <div class="unit-card">
+              <div class="unit-head" onclick="toggleUnit('${u.id}')">
+                <strong>${escapeHtml(u.title)}</strong>
+                <span style="font-size:12px;color:var(--muted);">${u.lessons.length} دروس ${u.open ? "▲" : "▼"}</span>
+              </div>
+              ${u.open ? `
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>الدرس</th>
+                        <th>تمت المذاكرة</th>
+                        ${bookHeaders}
+                        <th>الإنجاز</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${u.lessons.length ? u.lessons.map(l => {
+                        const bookCells = sub.sources.map(src => {
+                          const checked = Boolean(l.bookChecks && l.bookChecks[src.id]);
+                          return `<td><input type="checkbox" ${checked ? "checked" : ""} onchange="toggleBookCheck('${u.id}','${l.id}','${src.id}')"></td>`;
+                        }).join("");
+                        return `
+                          <tr>
+                            <td><strong>${escapeHtml(l.name)}</strong></td>
+                            <td><input type="checkbox" ${l.studied ? "checked" : ""} onchange="toggleStudied('${u.id}','${l.id}')"></td>
+                            ${bookCells}
+                            <td><strong>${lessonPct(sub, l)}%</strong></td>
+                          </tr>
+                        `;
+                      }).join("") : `<tr><td colspan="${3 + sub.sources.length}" style="color:var(--muted);text-align:center;">لا توجد دروس في هذه الوحدة بعد.</td></tr>`}
+                    </tbody>
+                  </table>
+                </div>
+              ` : ""}
+            </div>
+          `).join("")
+        : `<div class="empty-box"><h3>لا توجد وحدات بعد</h3><p>اضغط على "+ إضافة وحدة" لبدء تقسيم المنهج.</p></div>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function toggleUnit(unitId) {
+      const sub = state.subjects.find(s => s.id === state.currentSubjectId);
+      const unit = sub.units.find(u => u.id === unitId);
+      unit.open = !unit.open;
+      saveState();
+      renderSubject();
+    }
+
+    function toggleStudied(unitId, lessonId) {
+      const sub = state.subjects.find(s => s.id === state.currentSubjectId);
+      const lesson = sub.units.find(u => u.id === unitId).lessons.find(l => l.id === lessonId);
+      lesson.studied = !lesson.studied;
+      saveState();
+      renderSubject();
+    }
+
+    function toggleBookCheck(unitId, lessonId, sourceId) {
+      const sub = state.subjects.find(s => s.id === state.currentSubjectId);
+      const lesson = sub.units.find(u => u.id === unitId).lessons.find(l => l.id === lessonId);
+      if (!lesson.bookChecks) lesson.bookChecks = {};
+      lesson.bookChecks[sourceId] = !lesson.bookChecks[sourceId];
+      saveState();
+      renderSubject();
+    }
+
+    function openModal(type) {
+      const backdrop = document.getElementById("modalBackdrop");
+      const title = document.getElementById("modalTitle");
+      const body = document.getElementById("modalBody");
+      const saveBtn = document.getElementById("modalSaveBtn");
+      backdrop.classList.add("open");
+
+      if (type === "addSubject") {
+        title.textContent = "إضافة مادة جديدة";
+        body.innerHTML = `<div class="field"><label>اسم المادة</label><input id="mName" placeholder="اكتب اسم المادة"></div>`;
+        saveBtn.onclick = () => {
+          const name = document.getElementById("mName").value.trim();
+          if (!name) return;
+          state.subjects.push({ id: "sub_" + Date.now(), name, exams: [], sources: [], units: [] });
+          saveState(); closeModal(); renderHome();
+        };
+      } else if (type === "addUnit") {
+        title.textContent = "إضافة وحدة جديدة";
+        body.innerHTML = `<div class="field"><label>اسم الوحدة</label><input id="mUnitName" placeholder="مثال: الوحدة الأولى"></div>`;
+        saveBtn.onclick = () => {
+          const titleVal = document.getElementById("mUnitName").value.trim();
+          if (!titleVal) return;
+          const sub = state.subjects.find(s => s.id === state.currentSubjectId);
+          sub.units.push({ id: "u_" + Date.now(), title: titleVal, open: true, lessons: [] });
+          saveState(); closeModal(); renderSubject();
+        };
+      } else if (type === "addLesson") {
+        const sub = state.subjects.find(s => s.id === state.currentSubjectId);
+        if (!sub.units.length) {
+          alert("أضف وحدة أولاً ثم أضف الدرس.");
+          closeModal();
+          return;
+        }
+        title.textContent = "إضافة درس جديد";
+        body.innerHTML = `
+          <div class="field"><label>اختر الوحدة</label>
+            <select id="mUnit">${sub.units.map(u => `<option value="${u.id}">${escapeHtml(u.title)}</option>`).join("")}</select>
+          </div>
+          <div class="field"><label>اسم الدرس</label><input id="mLesson" placeholder="اكتب اسم الدرس"></div>
+        `;
+        saveBtn.onclick = () => {
+          const unitId = document.getElementById("mUnit").value;
+          const name = document.getElementById("mLesson").value.trim();
+          if (!name) return;
+          const unit = sub.units.find(u => u.id === unitId);
+          unit.lessons.push({
+            id: "l_" + Date.now(),
+            name,
+            studied: false,
+            bookChecks: {}
+          });
+          unit.open = true;
+          saveState(); closeModal(); renderSubject();
+        };
+      } else if (type === "addExam") {
+        title.textContent = "إضافة درجة اختبار";
+        body.innerHTML = `
+          <div class="two-cols">
+            <div class="field">
+              <label>درجتك</label>
+              <input id="mScore" type="number" min="0" step="0.5" placeholder="مثال: 15" oninput="updateExamPreview()">
+            </div>
+            <div class="field">
+              <label>الدرجة الكلية</label>
+              <input id="mTotal" type="number" min="1" step="0.5" placeholder="مثال: 20" oninput="updateExamPreview()">
+            </div>
+          </div>
+          <div class="preview-pct" id="examPreview">النسبة المئوية: 0%</div>
+        `;
+        saveBtn.onclick = () => {
+          const score = Number(document.getElementById("mScore").value);
+          const total = Number(document.getElementById("mTotal").value);
+          if (Number.isNaN(score) || Number.isNaN(total) || total <= 0 || score < 0) {
+            alert("من فضلك أدخل درجتك والدرجة الكلية بشكل صحيح.");
+            return;
+          }
+          const sub = state.subjects.find(s => s.id === state.currentSubjectId);
+          const pct = Number(((score / total) * 100).toFixed(1));
+          sub.exams.push({ id: "ex_" + Date.now(), score, total, pct });
+          saveState(); closeModal(); renderSubject();
+        };
+      } else if (type === "addSource") {
+        title.textContent = "إضافة كتاب أو مصدر";
+        body.innerHTML = `
+          <div class="field"><label>اسم الكتاب / المصدر</label><input id="mSrc" placeholder="مثال: المبرمج"></div>
+        `;
+        saveBtn.onclick = () => {
+          const name = document.getElementById("mSrc").value.trim();
+          if (!name) return;
+          const sub = state.subjects.find(s => s.id === state.currentSubjectId);
+          sub.sources.push({ id: "src_" + Date.now(), name });
+          saveState(); closeModal(); renderSubject();
+        };
+      }
+    }
+
+    function updateExamPreview() {
+      const score = Number(document.getElementById("mScore")?.value);
+      const total = Number(document.getElementById("mTotal")?.value);
+      const el = document.getElementById("examPreview");
+      if (!el) return;
+      if (total > 0 && score >= 0) {
+        const pct = ((score / total) * 100).toFixed(1);
+        el.textContent = `النسبة المئوية: ${pct}%`;
+      } else {
+        el.textContent = "النسبة المئوية: 0%";
+      }
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    }
+
+    (async function initAuth() {
+      switchAuthTab("login");
+      const { data } = await sb.auth.getSession();
+      if (data?.session?.user) {
+        await enterApp(data.session.user);
+      }
+      sb.auth.onAuthStateChange((_event, session) => {
+        if (!session?.user && currentUser) {
+          currentUser = null;
+          document.getElementById("appShell").classList.add("hidden");
+          document.getElementById("authView").classList.remove("hidden");
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
