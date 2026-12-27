@@ -446,7 +446,8 @@
     </div>
   </div>
 
-  <script>
+  
+    <script>
     const SUPABASE_URL = "https://xjoadksomgkmiqroopsj.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_lmgERjwWe2sHQklVDCz6aA_s1-9Z8np";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -462,6 +463,8 @@
     let currentUser = null;
     let state = structuredClone(emptyState);
     let saveTimer = null;
+    let isSaving = false;
+    let pendingSave = false;
 
     // حالة التعديل بالضغط المزدوج
     let editingTarget = null; // { type: 'subject'|'unit'|'lesson'|'source', id: string, unitId?: string }
@@ -567,7 +570,7 @@
 
       if (error) {
         setSyncStatus("خطأ في التحميل");
-        console.error(error);
+        console.error("load error:", error);
         state = structuredClone(emptyState);
       } else if (data?.payload) {
         state = { ...structuredClone(emptyState), ...data.payload };
@@ -581,15 +584,39 @@
 
     async function persistToSupabase() {
       if (!currentUser) return;
+      if (isSaving) {
+        pendingSave = true;
+        return;
+      }
+      isSaving = true;
       setSyncStatus("جاري الحفظ...");
-      const { error } = await sb
-        .from("user_planner_data")
-        .upsert({
-          user_id: currentUser.id,
-          payload: state,
-          updated_at: new Date().toISOString()
-        });
-      setSyncStatus(error ? "خطأ في الحفظ" : "متزامن ✓");
+
+      try {
+        const snapshot = structuredClone(state);
+        const { error } = await sb
+          .from("user_planner_data")
+          .upsert(
+            {
+              user_id: currentUser.id,
+              payload: snapshot,
+              updated_at: new Date().toISOString()
+            },
+            { onConflict: "user_id" }
+          );
+
+        if (error) {
+          console.error("upsert error:", error);
+          setSyncStatus("خطأ في الحفظ");
+        } else {
+          setSyncStatus("متزامن ✓");
+        }
+      } finally {
+        isSaving = false;
+        if (pendingSave) {
+          pendingSave = false;
+          await persistToSupabase();
+        }
+      }
     }
 
     function saveState() {
@@ -598,11 +625,12 @@
       clearTimeout(saveTimer);
       saveTimer = setTimeout(() => {
         persistToSupabase();
-      }, 350);
+      }, 250);
     }
 
     async function resetAllData() {
       if (!confirm("هل تريد مسح كل المواد والوحدات والدروس الخاصة بحسابك؟")) return;
+      clearTimeout(saveTimer);
       state = structuredClone(emptyState);
       editingTarget = null;
       resetUnitDeleteMode();
@@ -1290,6 +1318,7 @@
         }
       });
     })();
+  
   </script>
 </body>
 </html>
